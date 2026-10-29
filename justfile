@@ -46,11 +46,13 @@ hooks:
 verify: check
     ./mvnw verify
 
-# Upgrade Maven dependencies and plugins to their latest releases.
+# Upgrade Maven dependencies/plugins, wrapper and GitHub Actions to latest releases.
 upgrade: check
     ./mvnw versions:use-latest-versions
-    ./mvnw versions:use-latest-releases
+    ./mvnw versions:use-latest-releases -DprocessPlugins=true
     ./mvnw versions:update-properties
+    ./mvnw wrapper:wrapper -Dmaven=3.10.0
+    sed -i '' 's/actions\/setup-python@v[0-9]*/actions\/setup-python@v7/g; s/actions\/setup-node@v[0-9]*/actions\/setup-node@v7/g' .github/workflows/*.yml
 
 # All CI quality gates, without the slow optional mutation run.
 ci-local: lint verify
