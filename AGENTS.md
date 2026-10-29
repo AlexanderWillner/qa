@@ -20,6 +20,7 @@ just verify  # tests, JaCoCo coverage gate, SpotBugs, SBOM
 just run     # demo run, shows the integer-division bug
 just report  # THB-styled HTML report + hub (target/report.html, target/reports.html)
 just site    # + full Maven site (JaCoCo, SpotBugs, Javadoc)
+just pages   # complete report site in target/pages/ (no publishing)
 just mutation      # opt-in PITest mutation testing (score gate 80 %, main excluded)
 just docker        # demo in Docker, no local JDK needed
 just docker-test   # full test suite in Docker, reports via volume
@@ -64,9 +65,43 @@ no logger filter is applied. SBOM validation remains enabled.
 - `Dockerfile`, `.dockerignore` - containerized build (JDK 25) and demo, runtime runs as non-root
 - `.pre-commit-config.yaml`, `.markdownlint.json` - the hook set shared by `just lint` and CI
 - `.editorconfig`, `.gitattributes` - editor and line-ending rules (Java uses 2 spaces, like Spotless)
-- `.github/` - CI (Linux + Windows), CodeQL, CODEOWNERS, Dependabot, issue templates
+- `.github/` - CI (Linux + Windows), CodeQL, Pages/release workflows, CODEOWNERS,
+  Dependabot, issue templates
 - `.devcontainer/` - optional toolchain (JDK 25, Node, Python, just, pre-commit), non-root user
-- `.agent/skills/` - workflow for AI coding assistants (see SKILL.md)
+
+## Versioning and Git
+
+- Use [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
+  Breaking changes to public Java methods or documented build commands require
+  a major version; backward-compatible features a minor version; fixes and
+  documentation-only releases a patch version. Preserve the intentional demo bug.
+- Use [Conventional Commits](https://www.conventionalcommits.org/):
+  `type(scope): imperative summary`, at most 50 characters in the header.
+  Use `feat`, `fix`, `docs`, `test`, `build`, `ci`, `refactor` or `chore`;
+  scope is optional. Mark breaking changes with `!` and explain them in a
+  `BREAKING CHANGE:` footer. The commit-message hook checks the basic format;
+  review the length and semantics separately.
+- Keep changes focused and leave other agents' uncommitted work untouched.
+  Run `just ci-local` before committing; run `just pages` when changing reports
+  or publishing workflows. Inspect the staged diff before each commit.
+- Do not automatically bump versions, tag, release, push, publish packages,
+  change repository visibility or enable Pages without explicit approval.
+
+## Releases and Pages
+
+- The Maven project version in `pom.xml` is the release version. Stable release
+  tags use `vMAJOR.MINOR.PATCH` and must match it exactly; do not move existing tags.
+- The release workflow tests and packages the demo JAR, JSON/XML SBOMs, license
+  inventory, project license, offline report site and SHA-256 checksums.
+  No Maven Central or container registry publishing is configured.
+- Pages reuses the generated report hub as `target/pages/index.html`.
+  Package only the curated reports, never the whole repository or `target/`.
+  No remote fonts, analytics or third-party frontend dependencies are needed.
+- This repository remains private. The current GitHub plan cannot host its
+  Pages site. The workflow stays skipped until Pages is explicitly enabled
+  on a supporting plan; do not make the repository public as a workaround.
+- Keep GitHub description, topics and repository links accurate. Do not claim
+  a live homepage until a deployment has actually succeeded.
 
 ## Conventions
 

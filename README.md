@@ -3,7 +3,7 @@
 
 # Teaching demo: static and dynamic testing in Java
 
-[![CI](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci/badge.svg)](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci)
+[CI status](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci.yml)
 
 A teaching example for the difference between static and dynamic testing,
 using an averaging function with an intentional integer-division bug.
@@ -73,6 +73,7 @@ just run     # demo: shows the integer-division bug
 just report  # HTML report in THB design: target/report.html
 just site    # full Maven site (JaCoCo, SpotBugs, Javadoc): target/site/index.html
              # plus report hub linking everything: target/reports.html
+just pages     # complete static report site: target/pages/index.html
 just mutation  # opt-in mutation testing (PITest, adds about 5 s)
 just docker    # same demo, fully containerized (no local JDK needed)
 just docker-docs  # every artifact and report, fully containerized
@@ -123,7 +124,6 @@ tools/                          scripts: report, hub, check, mutation, SPDX chec
                                 templates and stylesheets
 .devcontainer/                  optional toolchain without IDE extensions
 .pre-commit-config.yaml         one hook set for local commits and CI
-.agent/skills/                  workflow for AI coding assistants (see SKILL.md)
 Dockerfile                      containerized build and demo (JDK 25)
 .github/workflows/ci.yml        CI pipeline (Linux and Windows, lint plus verify)
 ```
@@ -136,6 +136,37 @@ Dockerfile                      containerized build and demo (JDK 25)
 | Coverage (gate 40 %, ~62 % real) | JaCoCo |
 | Static analysis     | SpotBugs + FindSecBugs |
 | Build               | Maven                  |
+
+## Report website and releases
+
+`just pages` builds the existing THB-styled report hub, all six reports and
+an offline-ready site in `target/pages/`. Preview it over HTTP:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory target/pages
+```
+
+Open <http://127.0.0.1:8765/>. The site uses local assets and supports light
+and dark mode. It publishes reports, not the source tree or raw test logs.
+
+**Pages is not deployed:** this repository is private and its current GitHub
+plan does not support Pages. The prepared workflow deliberately skips until
+Pages is enabled. On a supporting plan, select **GitHub Actions** under
+**Settings > Pages**, then run the **Pages** workflow. Later pushes to `main`
+update it automatically. Keep the repository private unless explicitly agreed.
+
+Releases follow [Semantic Versioning](https://semver.org/). After reviewing
+and updating the version in `pom.xml`, an explicitly approved matching tag
+such as `v1.0.0` triggers the release workflow. It runs lint, tests, coverage,
+static analysis and mutation tests before publishing the demo JAR, both SBOM
+formats, license inventory, project license, offline reports and checksums.
+No version tag or release is created by a normal push. Packages are not published.
+
+A downloaded JAR runs with JDK 25 using its classpath entry point:
+
+```sh
+java -cp average-1.0.0.jar ws.willner.thb.Average
+```
 
 ## Contributing
 
