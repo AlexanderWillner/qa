@@ -46,13 +46,13 @@ hooks:
 verify: check
     ./mvnw verify
 
-# Upgrade Maven dependencies/plugins, wrapper and GitHub Actions to latest releases.
+# Upgrade Maven dependencies, plugins and the Maven wrapper to their latest releases.
+# GitHub Action versions are bumped by Dependabot, not here.
 upgrade: check
     ./mvnw versions:use-latest-versions
     ./mvnw versions:use-latest-releases -DprocessPlugins=true
     ./mvnw versions:update-properties
     ./mvnw wrapper:wrapper -Dmaven=3.10.0
-    sed -i '' 's/actions\/setup-python@v[0-9]*/actions\/setup-python@v7/g; s/actions\/setup-node@v[0-9]*/actions\/setup-node@v7/g' .github/workflows/*.yml
 
 # All CI quality gates, without the slow optional mutation run.
 ci-local: lint verify
@@ -80,6 +80,10 @@ site: check
     ./tools/report.sh
     ./mvnw site
     ./tools/build-hub.sh
+
+# Package the complete report hub for Pages or an offline release archive.
+pages: mutation site
+    python3 tools/package_pages.py
 
 # Build the Docker image and run the demo inside it (needs no local JDK).
 docker: check-docker
