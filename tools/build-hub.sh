@@ -75,7 +75,7 @@ card() {
 
 title="Report hub"
 heading="All reports"
-intro="Entry page for every generated report &ndash; same THB design, light and dark mode."
+intro="Entry page for every generated report."
 description="Report hub of the teaching demo: test report, coverage, static analysis, mutation testing and API docs."
 
 # Use literal substitution so HTML entities do not trigger awk's & expansion.
