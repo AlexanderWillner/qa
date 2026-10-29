@@ -103,4 +103,18 @@ if [ -f target/site/jacoco/jacoco-resources/report.css ]; then
     cp tools/jacoco-style.css target/site/jacoco/jacoco-resources/report.css
 fi
 
+# Re-apply the shared THB stylesheet to the SpotBugs page (Maven site uses the Fluido skin).
+if [ -f target/site/spotbugs.html ]; then
+    cp tools/spotbugs-style.css target/site/spotbugs-style.css
+    if ! grep -q 'spotbugs-style.css' target/site/spotbugs.html; then
+        python3 - <<'PY'
+from pathlib import Path
+p = Path('target/site/spotbugs.html')
+s = p.read_text()
+s = s.replace('</head>', '<link rel="stylesheet" href="./spotbugs-style.css" />\n</head>', 1)
+p.write_text(s)
+PY
+    fi
+fi
+
 echo "Report hub: target/reports.html"
