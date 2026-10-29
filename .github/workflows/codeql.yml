@@ -11,6 +11,10 @@ on:
 
 jobs:
   analyze:
+    # Code scanning needs a public repository or GitHub Advanced Security.
+    # Until then the analysis runs locally via `just lint`/SpotBugs and here as
+    # a skipped job instead of a red upload.
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-latest
     permissions:
       security-events: write
