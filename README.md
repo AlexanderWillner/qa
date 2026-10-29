@@ -3,7 +3,8 @@
 
 # Teaching demo: static and dynamic testing in Java
 
-[CI status](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci.yml)
+<!-- Badge erscheint, sobald das Repository oeffentlich ist; die URL ist bereits korrekt. -->
+[![CI](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci.yml)
 
 A teaching example for the difference between static and dynamic testing,
 using an averaging function with an intentional integer-division bug.
