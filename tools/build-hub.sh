@@ -78,16 +78,22 @@ heading="All reports"
 intro="Entry page for every generated report &ndash; same THB design, light and dark mode."
 description="Report hub of the teaching demo: test report, coverage, static analysis, mutation testing and API docs."
 
-awk -v title="$title" -v heading="$heading" -v intro="$intro" -v description="$description" '{
+# Use literal substitution so HTML entities do not trigger awk's & expansion.
+awk -v title="$title" -v heading="$heading" -v intro="$intro" -v description="$description" '
+function replace(text, token, value, pos) {
+    pos = index(text, token)
+    return pos ? substr(text, 1, pos - 1) value substr(text, pos + length(token)) : text
+}
+{
     if ($0 ~ /__REPORTS__/) {
         while ((getline line < "target/.hub.html") > 0) print line
         close("target/.hub.html")
         next
     }
-    gsub(/__PAGE_TITLE__/, title)
-    gsub(/__PAGE_HEADING__/, heading)
-    gsub(/__PAGE_INTRO__/, intro)
-    gsub(/__PAGE_DESCRIPTION__/, description)
+    $0 = replace($0, "__PAGE_TITLE__", title)
+    $0 = replace($0, "__PAGE_HEADING__", heading)
+    $0 = replace($0, "__PAGE_INTRO__", intro)
+    $0 = replace($0, "__PAGE_DESCRIPTION__", description)
     print
 }' tools/reports-template.html > target/reports.html
 rm -f target/.hub.html
