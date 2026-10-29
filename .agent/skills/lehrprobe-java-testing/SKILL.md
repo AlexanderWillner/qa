@@ -28,6 +28,6 @@ Any code, test, report or docs change in this repo.
 - No local or OS-specific paths in project code; students receive this code later.
 - JDK 25 is required; `./mvnw` wrapper is included so Maven needs no install.
 - Hook set and CI share `.pre-commit-config.yaml`; `just hooks` installs `pre-commit` and `commit-msg` hooks (Conventional Commits).
-- Every versioned file carries `SPDX-FileCopyrightText` and `SPDX-License-Identifier`; the hook set checks it.
+- Every versioned file carries `SPDX-FileCopyrightText` and `SPDX-License-Identifier`; the hook set checks it. Generated files (`mvnw`, `mvnw.cmd`, `.mvn/`), `LICENSE.md` and the comment-free JSON configs are exempt.
 - THB facts used in tests are verified: founded 1992, renamed 2016, three faculties.
 - Keep the toolchain focused (JUnit, JaCoCo, SpotBugs): no new dependencies without prior agreement.

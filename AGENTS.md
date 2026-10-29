@@ -41,10 +41,9 @@ without an installed Maven. Windows needs Git Bash.
 ## Maven JVM options
 
 `.mvn/jvm.config` exports the compiler packages needed by Google Java Format
-so Spotless does not open them through deprecated Unsafe calls. It also
-filters the upstream `UnknownKeywordFactory` logger for CycloneDX schema
-annotations (`meta:enum`, `deprecated`); SBOM validation remains enabled.
-Revisit that logger setting when CycloneDX updates its schema validator.
+so Spotless does not open them through deprecated Unsafe calls.
+CycloneDX schema warnings (`meta:enum`, `deprecated`) remain visible;
+no logger filter is applied. SBOM validation remains enabled.
 
 ## Tools
 
@@ -71,6 +70,9 @@ Revisit that logger setting when CycloneDX updates its schema validator.
 
 ## Conventions
 
+- Every versioned file carries SPDX tags (`SPDX-FileCopyrightText`, `SPDX-License-Identifier`).
+  Generated wrapper files (`mvnw`, `mvnw.cmd`, `.mvn/`), `LICENSE.md` and comment-free JSON
+  configs are exempt; `just lint` enforces the rest.
 - Everything in English (code, comments, docs, test names).
   Proper nouns (THB, faculty names) stay as they are.
 - No local or OS specific paths in the project code.

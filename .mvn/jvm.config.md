@@ -16,13 +16,10 @@ on Java 25. They apply to the Maven JVM, not to the demo's runtime JVM.
 
 ## CycloneDX schema logging
 
-`-Dorg.slf4j.simpleLogger.log.com.networknt.schema.UnknownKeywordFactory=error`
-filters warnings from this specific logger. CycloneDX 2.9.3's bundled
-validator reports the schema annotations `meta:enum` and `deprecated` as
-unknown keywords even when BOM validation succeeds.
+CycloneDX 2.9.3's bundled validator reports the schema annotations
+`meta:enum` and `deprecated` as unknown keywords even when BOM validation
+succeeds. These warnings are deliberately not filtered, so warnings about
+other unknown schema keywords remain visible too.
 
-This is a logging workaround, not an upstream fix. It hides all warnings
-from `UnknownKeywordFactory`, including warnings about other unknown
-keywords. JSON/XML BOM generation and validation remain enabled; other
-validation loggers are unchanged. Recheck whether this setting is still
-needed when updating CycloneDX or its schema validator.
+JSON/XML BOM generation and validation remain enabled. Recheck these
+upstream warnings when updating CycloneDX or its schema validator.

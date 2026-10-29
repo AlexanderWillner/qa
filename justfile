@@ -46,6 +46,12 @@ hooks:
 verify: check
     ./mvnw verify
 
+# Upgrade Maven dependencies and plugins to their latest releases.
+upgrade: check
+    ./mvnw versions:use-latest-versions
+    ./mvnw versions:use-latest-releases
+    ./mvnw versions:update-properties
+
 # All CI quality gates, without the slow optional mutation run.
 ci-local: lint verify
 

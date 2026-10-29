@@ -10,7 +10,8 @@ from pathlib import Path
 
 TAGS = ("SPDX-FileCopyrightText:", "SPDX-License-Identifier:")
 # Formats without comment syntax, plus license texts: nothing to tag there.
-UNTAGGED = {"LICENSE.md", ".markdownlint.json", "devcontainer.json", "jvm.config"}
+UNTAGGED = {"LICENSE.md", ".markdownlint.json", "devcontainer.json", "jvm.config",
+             "maven-wrapper.properties"}
 
 
 def missing_tags(paths):
