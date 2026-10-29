@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+# Continuous integration for the teaching demo.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Superseded runs on the same ref are cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Cache pre-commit environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: python -m pip install pre-commit==4.6.0
+      - run: just lint
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build and verify
+        run: ./mvnw --batch-mode verify
+      - name: Build styled reports
+        run: ./tools/report.sh
+      - name: Fail when the report is not a full page
+        run: head -1 target/report.html | grep -q '<!DOCTYPE html>'
+      - name: Fail when the license report is missing
+        run: test -s target/licenses.html
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+            target/report.html
+            target/licenses.html
+            target/reports.html
+            target/thb.css
+            target/generated-sources/license/THIRD-PARTY.txt
+            target/bom.*
+
+  build-windows:
+    # Non-blocking until Windows support is verified on real hardware
+    # (see .github/ISSUE_TEMPLATE/good_first_issue.md).
+    continue-on-error: true
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Install just
+        uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Test and verify (Git Bash)
+        run: just test
+      - name: Full verify
+        run: just verify
+      - name: Build HTML report
+        run: just report

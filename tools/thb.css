@@ -1,0 +1,60 @@
+/* SPDX-FileCopyrightText: 2026 Alexander Willner
+   SPDX-License-Identifier: MIT
+   Shared THB-style look for the generated report pages (light + dark mode). */
+:root{--thb-red:#c8102e;--thb-ink:#a30c24;--ink:#1a1a1a;--muted:#5b6470;--bg:#f3f4f6;--line:#e3e6ea;--green:#2e7d32;--green-bg:#e7f2e8;--red-bg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1000px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px}
+.brand-mark{width:46px;height:34px;flex:none;border-radius:2px;
+background:repeating-linear-gradient(to bottom,var(--thb-red) 0 5px,transparent 5px 9px)}
+.brand-name{font-weight:700;font-size:.95rem;line-height:1.25}
+.brand-name small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
+.badge{margin-left:auto;font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--thb-ink);
+border:2px solid var(--thb-red);border-radius:3px;padding:.45em .9em;white-space:nowrap}
+.redbar{background:var(--thb-red);height:12px}
+.nav{background:#fff;border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1000px;margin:0 auto;padding:0 24px;display:flex;gap:26px}
+.nav-inner span{font-size:.75rem;font-weight:700;letter-spacing:.12em;padding:12px 0;color:var(--ink)}
+.hero{background:linear-gradient(100deg,#0d5c63 0%,#2456a6 55%,#c8102e 130%)}
+.hero-inner{max-width:1000px;margin:0 auto;padding:44px 24px;color:#fff}
+.kicker{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.14em;color:#fff;
+border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:.35em 1em;margin-bottom:14px}
+.hero h1{margin:0 0 8px;font-size:2rem;line-height:1.2}
+.hero p{margin:0;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:28px 24px 40px}
+.status{border-radius:6px;padding:12px 18px;font-weight:700;margin-bottom:22px}
+.status.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.status.fail{background:var(--red-bg);color:var(--thb-red);border:1px solid var(--thb-red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 22px;color:inherit;text-decoration:none;display:block}
+.card.wide{grid-column:1/-1}
+.card h2{margin:0 0 4px;font-size:1.05rem;color:var(--thb-ink)}
+.card .sub{margin:0 0 14px;font-size:.8rem;color:var(--muted)}
+.card .sub:last-child{margin-bottom:0}
+a.card.link:hover{border-color:var(--thb-red)}
+.card.missing{border-style:dashed;background:transparent}
+.dependency-list{list-style:none;padding:0;overflow-wrap:anywhere}
+.dependency-list li{padding:16px 0;border-bottom:1px solid var(--line);line-height:1.6}
+.dependency-list li:last-child{border-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.55rem .7rem;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+td.pass{color:var(--green);font-weight:700}
+td.fail{color:var(--thb-red);font-weight:700}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.coverow{display:flex;align-items:center;gap:12px;font-weight:700}
+a{color:var(--thb-ink)}
+code{background:#f0f2f4;border-radius:4px;padding:.1em .35em;font-size:.85em}
+footer{background:#141414;color:#cfcfcf;border-top:4px solid var(--thb-red);margin-top:10px}
+footer .inner{max-width:1000px;margin:0 auto;padding:22px 24px;font-size:.8rem}
+footer strong{color:#fff}
+@media(prefers-color-scheme:dark){
+:root{--ink:#eceff1;--muted:#9aa3ad;--bg:#14171b;--line:#2c3138;--green:#7bc47f;--green-bg:#16301c;--red-bg:#3a1219;--thb-ink:#f07188}
+.topbar,.nav,.card{background:#1c2025}
+.hero{background:linear-gradient(100deg,#083b3e 0%,#16294d 55%,#4d0812 130%)}
+.status.ok{color:var(--green)}
+code{background:#262b31;border-radius:4px;padding:.1em .35em}
+}

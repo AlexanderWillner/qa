@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Alexander Willner -->
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Test report of the teaching demo: static analysis with SpotBugs, dynamic tests with JUnit 6, coverage with JaCoCo.">
+<title>Teaching demo: static and dynamic testing – Test report</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23c8102e'/%3E%3Crect x='3' y='3' width='10' height='2' fill='white'/%3E%3Crect x='3' y='7' width='10' height='2' fill='white'/%3E%3Crect x='3' y='11' width='10' height='2' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="thb.css">
+<style>
+.bar i{display:block;height:100%;width:__COVERAGE__%;background:var(--thb-red)}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<div class="brand-mark" aria-hidden="true"></div>
+<div class="brand-name">Technische Hochschule Brandenburg<small>University of Applied Sciences</small></div>
+<div class="badge">TEACHING DEMO</div>
+</div></header>
+<div class="redbar"></div>
+<nav class="nav"><div class="nav-inner">
+<span>TEACHING DEMO</span><span>STATIC TESTS</span><span>DYNAMIC TESTS</span>
+</div></nav>
+<div class="hero"><div class="hero-inner">
+<span class="kicker">SOFTWARE ENGINEERING &middot; JAVA 25</span>
+<h1>Static and dynamic testing</h1>
+<p>JUnit 6 &middot; JaCoCo &middot; SpotBugs &ndash; using an averaging function with an integer-division bug.</p>
+</div></div>
+<main>
+<div class="status __STATUS_CLASS__">__STATUS_TEXT__</div>
+<div class="grid">
+<section class="card">
+<h2>Results</h2>
+<p class="sub">Dynamic tests (JUnit 6) and coverage (JaCoCo).</p>
+<table>
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Tests</td><td>__TESTS__</td></tr>
+<tr><td>Failures</td><td>__FAILURES__</td></tr>
+<tr><td>Errors</td><td>__ERRORS__</td></tr>
+<tr><td>Skipped</td><td>__SKIPPED__</td></tr>
+</table>
+</section>
+<section class="card">
+<h2>Coverage</h2>
+<p class="sub">Line coverage according to JaCoCo.</p>
+<div class="coverow"><div class="bar" style="flex:1"><i></i></div><span>__COVERAGE__&nbsp;%</span></div>
+<p class="sub" style="margin-top:14px">Details: <a href="site/jacoco/index.html">open the JaCoCo report</a></p>
+</section>
+<section class="card wide">
+<h2>Test cases</h2>
+<p class="sub">Individual results from the surefire reports.</p>
+<table>
+<tr><th>Test</th><th>Result</th></tr>
+__ROWS__
+</table>
+</section>
+<section class="card wide">
+<h2>Static analysis</h2>
+<p class="sub">SpotBugs + FindSecBugs report <strong>__SPOTBUGS__ open findings</strong>. The known <code>ICAST_IDIV_CAST_TO_DOUBLE</code> in the buggy method is intentional and marked with <code>@SuppressFBWarnings</code> right at the code &ndash; the corrected variant <code>averageFixed</code> is the contrast.</p>
+</section>
+<section class="card wide">
+<h2>Mutation testing</h2>
+<p class="sub"><strong>__MUTATION__.</strong> PITest is opt-in and slow: run <code>just mutation</code>. The demo entry point <code>main</code> is excluded from mutation &ndash; production logic is fully killed.</p>
+</section>
+</div>
+</main>
+<footer><div class="inner">
+<strong>Technische Hochschule Brandenburg</strong> &middot; School of Computer Science and Media &middot; Software Engineering teaching demo<br>
+Generated with <code>just report</code>.
+</div></footer>
+</body>
+</html>

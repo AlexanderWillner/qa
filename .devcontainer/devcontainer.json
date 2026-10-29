@@ -1,0 +1,7 @@
+{
+  "name": "Java 25 teaching demo",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "remoteUser": "developer",
+  "postCreateCommand": "just check",
+  "containerEnv": { "PRE_COMMIT_HOME": "/home/developer/.cache/pre-commit" }
+}
