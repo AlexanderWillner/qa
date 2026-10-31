@@ -53,14 +53,33 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
       - name: Build and verify
-        run: ./mvnw --batch-mode verify
-      - name: Build styled reports
-        run: ./tools/report.sh
+        run: just verify
+      - name: Run the demo
+        run: just run
+      - name: Build every report and the Pages package
+        run: just pages
       - name: Fail when the report is not a full page
         run: head -1 target/report.html | grep -q '<!DOCTYPE html>'
       - name: Fail when the license report is missing
         run: test -s target/licenses.html
+      - name: Fail when the hub or the Pages package is missing
+        run: test -s target/reports.html && test -s target/pages/index.html
+      - name: Fail when the intentionally red lesson stage turns green
+        run: |
+          if just lesson-reveal; then
+            echo "::error::just lesson-reveal passed, but the empty-input test must still fail against average()"
+            exit 1
+          fi
+      - name: Fail when 'just docs' needs Docker again
+        run: |
+          if just --dry-run docs | grep -q docker; then
+            echo "::error::just docs must run locally; Docker belongs to docker, docker-test and docker-docs"
+            exit 1
+          fi
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -76,10 +95,27 @@ jobs:
             target/generated-sources/license/THIRD-PARTY.txt
             target/bom.*
 
+  docker:
+    # ubuntu-latest runners ship a working Docker daemon and run linux/amd64 images.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Build the image and run the demo in it
+        run: just docker
+      - name: Run the full test suite in the image
+        run: just docker-test
+      - name: Build every report inside the container
+        run: just docker-docs
+      - name: Fail when the runtime image runs as root
+        run: |
+          uid=$(docker run --rm --entrypoint id average-demo -u)
+          test "$uid" != "0" || { echo "::error::runtime image runs as uid 0"; exit 1; }
+
   build-windows:
-    # Non-blocking until Windows support is verified on real hardware
-    # (see .github/ISSUE_TEMPLATE/good_first_issue.md).
-    continue-on-error: true
     runs-on: windows-latest
     steps:
       - name: Check out repository
@@ -98,5 +134,7 @@ jobs:
         run: just test
       - name: Full verify
         run: just verify
+      - name: Run the demo
+        run: just run
       - name: Build HTML report
         run: just report
