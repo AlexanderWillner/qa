@@ -19,6 +19,13 @@ class SpdxCheckTest(unittest.TestCase):
             self.assertEqual(missing_tags([str(tagged)]), [])
             self.assertEqual(missing_tags([str(untagged)]), [str(untagged)])
 
+    def test_generated_maven_wrapper_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wrapper = Path(tmp, "mvnw")
+            wrapper.write_text("# Licensed to the Apache Software Foundation (ASF)\n")
+
+            self.assertEqual(missing_tags([str(wrapper)]), [])
+
     def test_license_texts_are_skipped(self):
         with tempfile.TemporaryDirectory() as tmp:
             licenses = Path(tmp, "LICENSES")

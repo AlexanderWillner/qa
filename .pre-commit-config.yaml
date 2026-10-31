@@ -8,7 +8,10 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # File checks belong to the pre-commit stage only: without this, they also
+      # run at commit-msg and inspect .git/COMMIT_EDITMSG instead of project files.
       - id: check-added-large-files
+        stages: [pre-commit]
       - id: check-json
       - id: check-merge-conflict
       - id: check-yaml
@@ -28,39 +31,46 @@ repos:
         entry: python3 tools/check_spdx.py
         language: system
         types: [text]
+        stages: [pre-commit]
       - id: java-format
         name: Java format (Spotless)
         entry: ./mvnw -q spotless:check
         language: system
         types: [java]
         pass_filenames: false
+        stages: [pre-commit]
       - id: markdownlint
         name: Markdown lint
         entry: markdownlint
         language: node
         additional_dependencies: ['markdownlint-cli@0.45.0']
         types: [markdown]
+        stages: [pre-commit]
       - id: shellcheck
         name: ShellCheck
         entry: shellcheck
         language: python
         additional_dependencies: ['shellcheck-py==0.10.0.1']
         files: '^tools/.*\.sh$'
+        stages: [pre-commit]
       - id: actionlint
         name: GitHub Actions lint
         entry: actionlint
         language: python
         additional_dependencies: ['actionlint-py==1.7.12.25']
         files: '^\.github/workflows/.*\.ya?ml$'
+        stages: [pre-commit]
       - id: hadolint
         name: Dockerfile lint
         entry: hadolint
         language: python
         additional_dependencies: ['hadolint-py==2.14.0.1']
         files: '(^|/)Dockerfile$'
+        stages: [pre-commit]
       - id: report-tests
         name: Report generator tests
         entry: python3 -m unittest discover -s tools -p test_*.py
         language: system
         files: '^tools/.*\.(py|html|sh)$'
         pass_filenames: false
+        stages: [pre-commit]

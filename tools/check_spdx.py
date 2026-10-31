@@ -9,9 +9,10 @@ import sys
 from pathlib import Path
 
 TAGS = ("SPDX-FileCopyrightText:", "SPDX-License-Identifier:")
-# Formats without comment syntax, plus license texts: nothing to tag there.
+# Formats without comment syntax, license texts and generated wrapper files
+# (Apache-licensed upstream, see AGENTS.md): nothing to tag there.
 UNTAGGED = {"LICENSE.md", ".markdownlint.json", "devcontainer.json", "jvm.config",
-             "maven-wrapper.properties"}
+             "maven-wrapper.properties", "mvnw", "mvnw.cmd"}
 
 
 def missing_tags(paths):
