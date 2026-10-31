@@ -25,7 +25,7 @@ just mutation      # opt-in PITest mutation testing (score gate 80 %, main exclu
 just docker        # demo in Docker, no local JDK needed
 just docker-test   # full test suite in Docker, reports via volume
 just docker-docs   # everything above, fully containerized
-just docs          # everything in one go (clean, mutation, Docker, site, licenses)
+just docs          # everything in one go locally (clean, mutation, verify, site, licenses)
 just open          # open the report hub in the browser
 just clean         # remove all build artifacts
 ```

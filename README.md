@@ -79,7 +79,7 @@ just mutation  # opt-in mutation testing (PITest, adds about 5 s)
 just docker    # same demo, fully containerized (no local JDK needed)
 just docker-docs  # every artifact and report, fully containerized
 just clean     # remove all build artifacts
-just docs      # everything in one go (takes a few minutes)
+just docs      # everything in one go locally (takes a few minutes)
 just open      # open the report hub in the browser
 ```
 

@@ -104,4 +104,4 @@ docker-docs: check-docker
     docker run --rm -v "{{justfile_directory()}}/target:/app/target" average-demo-build ./tools/build-hub.sh
 
 # Build every artifact and report once, without the duplicate report run.
-docs: clean mutation docker-test site licenses
+docs: clean mutation verify site licenses
