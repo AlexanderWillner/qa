@@ -66,9 +66,28 @@ CP_FILE=$OUT/class-path.txt
 if [ ! -s "$CP_FILE" ]; then
     ./mvnw -q dependency:build-classpath -Dmdep.outputFile="$CP_FILE" >/dev/null
 fi
+# A spec in the demo method would discharge the obligations the lesson needs.
+if grep -qE '//@|/\*@' src/main/java/ws/willner/thb/Average.java; then
+    grep -nE '//@|/\*@' src/main/java/ws/willner/thb/Average.java
+    echo "Average.java must stay free of JML specifications."
+    echo "The demo proves by failing: a precondition or a guard would discharge the"
+    echo "division-by-zero obligation. Keep the proofs in prove/."
+    exit 1
+fi
+
 BUG_LOG=$OUT/esc-average.log
 "$OJ/openjml" --esc --class-path "$(cat "$CP_FILE")" \
     src/main/java/ws/willner/thb/Average.java >"$BUG_LOG" 2>&1 || true
+
+# A parse or type error is not a proof result; say so instead of "no findings".
+if grep -q ": error:" "$BUG_LOG"; then
+    cat "$BUG_LOG"
+    echo "OpenJML could not process src/main/java/ws/willner/thb/Average.java."
+    echo "Method specs (//@ requires, //@ ensures) belong above the method declaration"
+    echo "and before its annotations. Inside a method body only statements such as"
+    echo "//@ assert are allowed, and they need a refining statement."
+    exit 1
+fi
 
 MISSING=
 for FINDING in "PossiblyDivideByZero" "overflow in int sum" "underflow in int sum"; do
@@ -78,6 +97,8 @@ if [ -n "$MISSING" ]; then
     cat "$BUG_LOG"
     echo "OpenJML no longer reports:${MISSING}"
     echo "Average.average must keep the division-by-zero and int-sum range obligations open."
+    echo "A precondition or a guard in the demo method discharges them; the demo keeps it"
+    echo "unannotated and unguarded on purpose, so a missing finding means the lesson lost a bug."
     exit 1
 fi
 echo "Average.average keeps its open obligations:"
