@@ -39,6 +39,13 @@ constants `THB_FOUNDED` and `THB_RENAMED`, shared by the demo and the tests.
   same unchanged `average()` method. JaCoCo measures its coverage. The three
   initial examples omit fractional, null and empty inputs.
 
+The demo shows the truncation itself (`just run`):
+
+```text
+average(new int[]{1,2}) = 1.0  (expected 1.5, truncated by integer division)
+THB founded 1992, renamed 2016, midpoint 2004.0
+```
+
 ## Teaching sequence
 
 See [the 25-minute lesson plan](LESSON.md). Use only `average()` and
@@ -115,6 +122,7 @@ just site    # full Maven site (JaCoCo, SpotBugs, Javadoc): target/site/index.ht
              # plus report hub linking everything: target/reports.html
 just pages     # complete static report site: target/pages/index.html
 just mutation  # opt-in mutation testing (PITest, adds about 5 s)
+just check-docker  # prerequisites for the Docker recipes, with install hints
 just docker    # same demo, fully containerized (no local JDK needed)
 just docker-test  # test suite in Docker, reports written to target/
 just docker-docs  # every artifact and report, fully containerized
@@ -126,6 +134,14 @@ just open      # open the report hub in the browser
 
 Without `just`, `./mvnw test`, `./mvnw verify`, and
 `java -cp target/classes ws.willner.thb.Average` (after `./mvnw compile`) work too.
+
+## Maven JVM options
+
+`.mvn/jvm.config` exports six `jdk.compiler` packages to the Maven JVM. Google
+Java Format needs them; the explicit exports avoid Spotless reaching the
+compiler internals through the deprecated `sun.misc.Unsafe` path on Java 25.
+They apply to Maven, not to the demo's runtime JVM. Details and the deliberate
+CycloneDX schema warnings: [`.mvn/jvm.config.md`](.mvn/jvm.config.md).
 
 ## Optional development container
 
@@ -231,7 +247,9 @@ java -cp average-1.0.0.jar ws.willner.thb.Average
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and
+[AGENTS.md](AGENTS.md) for the conventions that AI coding agents follow in this
+repository.
 
 ## License
 
