@@ -116,9 +116,11 @@ just site    # full Maven site (JaCoCo, SpotBugs, Javadoc): target/site/index.ht
 just pages     # complete static report site: target/pages/index.html
 just mutation  # opt-in mutation testing (PITest, adds about 5 s)
 just docker    # same demo, fully containerized (no local JDK needed)
+just docker-test  # test suite in Docker, reports written to target/
 just docker-docs  # every artifact and report, fully containerized
 just clean     # remove all build artifacts
 just docs      # everything in one go locally (takes a few minutes)
+just upgrade   # bump Maven dependencies, plugins and the wrapper
 just open      # open the report hub in the browser
 ```
 
@@ -146,6 +148,20 @@ from `target/reports.html`. The inventory includes transitive, test and
 provided dependencies, not Maven plugins or container packages. Unknown
 licenses remain visible and need manual review; this is not legal clearance.
 
+## Supply chain and repository automation
+
+- **SBOM:** `just verify` writes CycloneDX `target/bom.json` and `target/bom.xml`.
+- **Dependabot:** `.github/dependabot.yml` opens weekly pull requests for Maven
+  dependencies and GitHub Actions. Action versions are bumped there, not by
+  `just upgrade`, which only updates Maven dependencies, plugins and the wrapper.
+- **CodeQL:** `.github/workflows/codeql.yml` runs on push, pull request and a
+  weekly schedule. Code scanning needs a public repository or GitHub Advanced
+  Security, so the job is skipped while this repository is private. SpotBugs and
+  FindSecBugs in `just verify` are the static check that does run here.
+- **Ownership and issues:** `.github/CODEOWNERS` and the bug and feature
+  templates in `.github/ISSUE_TEMPLATE/`.
+- **Security reports:** see [SECURITY.md](SECURITY.md).
+
 ## Tested on
 
 - macOS (Apple Silicon): JDK 25.0.5 (Homebrew), Maven wrapper, Docker Desktop
@@ -165,8 +181,12 @@ tools/                          scripts: report, hub, check, mutation, SPDX chec
                                 templates and stylesheets
 .devcontainer/                  optional toolchain without IDE extensions
 .pre-commit-config.yaml         one hook set for local commits and CI
+.editorconfig, .gitattributes   editor and line-ending rules
 Dockerfile                      containerized build and demo (JDK 25)
-.github/workflows/ci.yml        CI pipeline (lint, Linux build with every report, Docker, Windows)
+.github/workflows/              ci, codeql, pages and release pipelines
+.github/dependabot.yml          weekly Maven and Actions updates
+.github/CODEOWNERS              review ownership
+.github/ISSUE_TEMPLATE/         bug and feature report templates
 ```
 
 ## Tools
