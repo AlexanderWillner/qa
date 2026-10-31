@@ -104,6 +104,13 @@ They are not a measured report for the final illustrated editing step.
 They appear before the later edits, while that baseline is still the current
 program state in the story.
 
+The SpotBugs finding `ICAST_IDIV_CAST_TO_DOUBLE` is suppressed in
+`Average.java` via `@SuppressFBWarnings` with a justification, so
+`just static-analysis` runs green by design. To show the finding live instead
+of only reading the annotation, remove the suppression temporarily and rerun
+`just static-analysis`: the build then fails on exactly that finding. Restore
+the suppression afterwards; the repository baseline stays green.
+
 ## Technical distinctions
 
 The language slide uses an editable adaptation of GitHub's Octoverse 2025
@@ -177,7 +184,7 @@ clause forms, each with a different job:
 `requires` is an assumption, `ensures` a claim about the result, `assert` a claim
 at one program point. Only a claim asks the prover to work; an assumption is
 granted for free, and a wrong one makes the proof vacuous. That is why the demo
-source carries none of them: `Average.java` states them in its Javadoc only, and
+source carries none of them: `Average.java` stays unspecified, and
 `just prove` therefore reports what is unproven.
 
 Two mechanical details decide whether JML survives the toolchain: write specs as

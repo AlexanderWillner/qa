@@ -79,7 +79,8 @@ mutation: check
 lesson-reveal: check
     ./mvnw -Dlesson.reveal=true -Dtest=AverageTest#emptyInputRequiresDefinedRejection test
 
-# Prove the JML assertions in prove/Divisor.java with OpenJML (downloads the tool once).
+# OpenJML on Average.java: reports the obligations the unspecified method leaves open
+# (divide by zero, overflow, underflow). Downloads the tool once.
 prove:
     ./tools/prove.sh
 
