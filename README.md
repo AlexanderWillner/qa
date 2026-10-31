@@ -10,6 +10,21 @@ A teaching example for the difference between static and dynamic testing,
 using an averaging function with an intentional integer-division bug.
 The test data refers to THB: founded 1992, renamed 2016, three faculties.
 
+## Deliberately oversized setup
+
+Four lines of production code, carried by linting, a coverage gate, static
+analysis, mutation testing, an SBOM, a container build and release automation.
+For this demo that is overkill, and it is meant to be read that way. The
+repository shows which measures are generally reasonable and where the usual
+traps sit, not the minimum a four-line method needs.
+
+What generalises: reproducible builds through the wrapper, a dependency and
+license inventory, static analysis wired into the build, a coverage gate scoped
+to the code it can really measure, mutation testing as an opt-in check of test
+strength, CI on every push, and a container build for machines without a JDK.
+What does not: the chosen thresholds, the number of reports, and the upkeep
+every extra tool costs. Pick per project, do not copy the whole list.
+
 ## The idea
 
 `average()` divides two `int` values and truncates the fraction
