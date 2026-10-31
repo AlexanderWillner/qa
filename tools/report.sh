@@ -35,11 +35,15 @@ ROWS=$(awk '
     } else {
         current = name
         failed = 0
+        skipped = 0
     }
 }
 /<(failure|error)[ >]/ { failed = 1 }
+/<skipped[ >\/]/ { skipped = 1 }
 /<\/testcase>/ {
-    if (failed) { cls = "fail"; res = "FAIL" } else { cls = "pass"; res = "PASS" }
+    if (failed) { cls = "fail"; res = "FAIL" }
+    else if (skipped) { cls = "sub"; res = "SKIP" }
+    else { cls = "pass"; res = "PASS" }
     printf "<tr><td>%s</td><td class=\"%s\">%s</td></tr>\n", current, cls, res
 }' "$DIR"/TEST-*.xml)
 
@@ -62,7 +66,8 @@ SPOTBUGS=${SPOTBUGS:-0}
 MUTATION_FILE=$(ls -t target/pit-reports/mutations.xml target/pit-reports/*/mutations.xml 2>/dev/null | head -1)
 if [ -n "$MUTATION_FILE" ]; then
     MUT_TOTAL=$(grep -c "<mutation " "$MUTATION_FILE")
-    MUT_KILLED=$(grep -c "detected='true'" "$MUTATION_FILE")
+    # PIT also marks timeouts as detected; report only actual KILLED outcomes here.
+    MUT_KILLED=$(grep -c "status='KILLED'" "$MUTATION_FILE" || true)
     MUT_PCT=$(awk "BEGIN { printf \"%.0f\", ($MUT_KILLED/$MUT_TOTAL*100) }")
     MUTATION="$MUT_KILLED of $MUT_TOTAL killed ($MUT_PCT %)"
 else

@@ -29,11 +29,15 @@ ROWS=$(awk '
     } else {
         current = name
         failed = 0
+        skipped = 0
     }
 }
 /<(failure|error)[ >]/ { failed = 1 }
+/<skipped[ >\/]/ { skipped = 1 }
 /<\/testcase>/ {
-    if (failed) { print current "|FAIL" } else { print current "|PASS" }
+    if (failed) { print current "|FAIL" }
+    else if (skipped) { print current "|SKIP" }
+    else { print current "|PASS" }
 }
 ' "$@")
 

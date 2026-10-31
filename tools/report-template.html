@@ -58,11 +58,11 @@ __ROWS__
 </section>
 <section class="card wide">
 <h2>Static analysis</h2>
-<p class="sub">SpotBugs + FindSecBugs report <strong>__SPOTBUGS__ open findings</strong>. The known <code>ICAST_IDIV_CAST_TO_DOUBLE</code> in the buggy method is intentional and marked with <code>@SuppressFBWarnings</code> right at the code &ndash; the corrected variant <code>averageFixed</code> is the contrast.</p>
+<p class="sub">SpotBugs + FindSecBugs report <strong>__SPOTBUGS__ open findings</strong>. The known <code>ICAST_IDIV_CAST_TO_DOUBLE</code> in <code>average</code> is intentional and suppressed with <code>@SuppressFBWarnings</code>. The lesson keeps this method unchanged and exposes an additional untested empty input.</p>
 </section>
 <section class="card wide">
 <h2>Mutation testing</h2>
-<p class="sub"><strong>__MUTATION__.</strong> PITest is opt-in and slow: run <code>just mutation</code>. The demo entry point <code>main</code> is excluded from mutation &ndash; production logic is fully killed.</p>
+<p class="sub"><strong>__MUTATION__.</strong> Run <code>just mutation</code>. The entry point <code>main</code> is excluded. The score concerns the generated mutants and selected tests; it does not prove correctness. The single <code>AverageTest.java</code> evolves during the lesson; <code>just lesson-reveal</code> activates its additional empty-input test and intentionally fails.</p>
 </section>
 </div>
 </main>

@@ -24,14 +24,6 @@ public class Average {
     return sum / values.length; // bug: integer division truncates the fraction
   }
 
-  static double averageFixed(int[] values) {
-    if (values == null || values.length == 0)
-      throw new IllegalArgumentException("values must not be null or empty");
-    int sum = 0;
-    for (int v : values) sum += v;
-    return (double) sum / values.length;
-  }
-
   void main() {
     IO.println(
         "average(new int[]{1,2}) = "
@@ -43,6 +35,6 @@ public class Average {
             + ", renamed "
             + THB_RENAMED
             + ", midpoint "
-            + averageFixed(new int[] {THB_FOUNDED, THB_RENAMED}));
+            + average(new int[] {THB_FOUNDED, THB_RENAMED}));
   }
 }

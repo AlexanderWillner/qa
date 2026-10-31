@@ -71,6 +71,10 @@ run: check
 mutation: check
     ./tools/mutation.sh
 
+# Intentionally red teaching example: empty input violates the required rejection contract.
+lesson-reveal: check
+    ./mvnw -Dlesson.reveal=true -Dtest=AverageTest#emptyInputRequiresDefinedRejection test
+
 # THB-styled HTML report plus report hub.
 report: check
     ./tools/report.sh

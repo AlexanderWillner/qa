@@ -48,7 +48,7 @@ no logger filter is applied. SBOM validation remains enabled.
 
 ## Tools
 
-- Dynamic: JUnit 6 (Jupiter), JaCoCo (gate 40 %, real ~62 %: `main` counts as uncovered)
+- Dynamic: JUnit 6 (Jupiter), JaCoCo (100 % line gate for `average`, not `main`)
 - Static: SpotBugs + FindSecBugs (bytecode), suppression via `@SuppressFBWarnings`
 - Format: Spotless with Google Java Format, checked by `just lint` and CI, applied by `just format`
 - Mutation (opt-in): PITest with an 80 % score gate, `main` excluded (real 100 %)
@@ -58,15 +58,18 @@ no logger filter is applied. SBOM validation remains enabled.
 ## Files
 
 - `src/main/java/ws/willner/thb/Average.java` - method under test
-  (intentional bug) + fix + THB constants
-- `src/test/java/ws/willner/thb/AverageTest.java` - 7 JUnit 6 tests with THB references
+  (intentional bugs) + THB constants
+- `src/test/java/ws/willner/thb/AverageTest.java` - the only test file;
+  three normal examples and one opt-in empty-input requirement test
+- Keep the lesson on `average()` and this single evolving test file. Do not add
+  corrected method variants or separate weak/strong suites.
 - `tools/` - report/hub/check/mutation scripts, SPDX and license-report tools, THB templates
   and stylesheets (`thb.css`, `jacoco-style.css`, `pit-style.css`, `javadoc-style.css`)
 - `Dockerfile`, `.dockerignore` - containerized build (JDK 25) and demo, runtime runs as non-root
 - `.pre-commit-config.yaml`, `.markdownlint.json` - the hook set shared by `just lint` and CI
 - `.editorconfig`, `.gitattributes` - editor and line-ending rules (Java uses 2 spaces, like Spotless)
-- `.github/` - CI (Linux + Windows), CodeQL, Pages/release workflows, CODEOWNERS,
-  Dependabot, issue templates
+- `.github/` - CI (lint, Linux build with every report, Docker, Windows hard-fail),
+  CodeQL, Pages/release workflows, CODEOWNERS, Dependabot, issue templates
 - `.devcontainer/` - optional toolchain (JDK 25, Node, Python, just, pre-commit), non-root user
 
 ## Versioning and Git

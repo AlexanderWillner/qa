@@ -148,12 +148,13 @@
                         <configuration>
                             <rules>
                                 <rule>
-                                    <element>BUNDLE</element>
+                                    <element>METHOD</element>
+                                    <includes><include>*average*</include></includes>
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.40</minimum>
+                                            <minimum>1.00</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -250,7 +251,7 @@
                                 <param>ws.willner.thb.*</param>
                             </targetClasses>
                             <targetTests>
-                                <param>ws.willner.thb.*</param>
+                                <param>ws.willner.thb.*Test</param>
                             </targetTests>
                         </configuration>
                     </plugin>

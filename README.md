@@ -16,23 +16,47 @@ The test data refers to THB: founded 1992, renamed 2016, three faculties.
 (`{1, 2}` yields `1.0` instead of `1.5`). The years are kept as the
 constants `THB_FOUNDED` and `THB_RENAMED`, shared by the demo and the tests.
 
-- **Static test** (no execution): SpotBugs reports
-  `ICAST_IDIV_CAST_TO_DOUBLE`. The finding is intentional and documented
-  via `@SuppressFBWarnings` on `Average.average`.
-- **Dynamic test** (with execution): 7 JUnit 6 tests check the corrected
-  variant `averageFixed()` and pin down the bug of the original method.
-  JaCoCo measures the coverage.
+- **Static analysis** (no execution): SpotBugs recognizes the pattern
+  `ICAST_IDIV_CAST_TO_DOUBLE`. In this project the intentional finding is
+  suppressed via `@SuppressFBWarnings` on `Average.average`, so the normal
+  build does not show it as an open finding.
+- **Dynamic tests** (with execution): the lesson compares assertions for the
+  same unchanged `average()` method. JaCoCo measures its coverage. The three
+  initial examples omit fractional, null and empty inputs.
+
+## Teaching sequence
+
+See [the 25-minute lesson plan](LESSON.md). Use only `average()` and
+`src/test/java/ws/willner/thb/AverageTest.java`. The same file grows during
+the lesson; no parallel test suites or corrected methods are introduced.
+
+```sh
+just test           # three passing examples, empty-input test inactive
+just mutation       # mutate average and run those same tests
+just lesson-reveal  # activate the additional test in the same file: RED
+```
+
+The additional method is enabled by `lesson.reveal=true`. It expects explicit
+`IllegalArgumentException` for empty input, but the current code throws
+`ArithmeticException` at integer division `0/0`. This intentionally red stage
+exposes the untested requirement. Run commands sequentially.
+
+Mutation testing asks whether selected tests detect selected code changes.
+It does not certify the specification or prove correctness. Equivalent
+mutants, ungenerated faults and missing boundary inputs remain relevant even
+with a 100 % score. SpotBugs findings in `average()` are suppressed deliberately;
+the normal zero-open-findings report is not evidence that this method is correct.
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Arial, sans-serif","htmlLabels":false,"themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryColor":"#ffffff","primaryBorderColor":"#e3e6ea","primaryTextColor":"#1a1a1a","lineColor":"#5b6470","edgeLabelBackground":"#ffffff","background":"transparent"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":48,"padding":20,"diagramPadding":24}}}%%
 flowchart TB
     accTitle: Static and dynamic analysis of Average.java
-    accDescr: SpotBugs detects integer division without execution. JUnit executes seven tests, and JaCoCo measures line coverage.
+    accDescr: SpotBugs recognizes integer division without execution; its known finding is suppressed. JUnit executes tests, and JaCoCo measures coverage.
     src("Average.java<br/>average() divides int values")
     sb("SpotBugs<br/>+ FindSecBugs")
     ju("JUnit 6<br/>+ JaCoCo")
-    find("ICAST_IDIV_<br/>CAST_TO_DOUBLE")
-    pass("7 tests green<br/>40 %+ lines")
+    find("Known finding<br/>suppressed in build")
+    pass("Tests pass<br/>coverage measured")
 
     src -.->|"Static · no execution"| sb
     src -->|"Dynamic · with execution"| ju
@@ -112,21 +136,22 @@ licenses remain visible and need manual review; this is not legal clearance.
 - macOS (Apple Silicon): JDK 25.0.5 (Homebrew), Maven wrapper, Docker Desktop
 - Linux: Ubuntu (CI, `ubuntu-latest`), Temurin JDK 25
 - Windows: not verified on real hardware yet; CI runs `windows-latest`
-  with Temurin JDK 25. Windows needs Git Bash (ships with Git for Windows)
+  with Temurin JDK 25 and fails hard, so a Windows regression turns the
+  pipeline red. Windows needs Git Bash (ships with Git for Windows)
   because the helper scripts are POSIX shell; `mvnw.cmd` works as a
   fallback without just.
 
 ## Project structure
 
 ```text
-src/main/java/ws/willner/thb/Average.java      method under test (bug) + fix + THB constants
-src/test/java/ws/willner/thb/AverageTest.java  7 JUnit 6 tests with THB references
+src/main/java/ws/willner/thb/Average.java      method under test (intentional bugs) + THB constants
+src/test/java/ws/willner/thb/AverageTest.java  the only test file, extended in the lesson
 tools/                          scripts: report, hub, check, mutation, SPDX check, license report,
                                 templates and stylesheets
 .devcontainer/                  optional toolchain without IDE extensions
 .pre-commit-config.yaml         one hook set for local commits and CI
 Dockerfile                      containerized build and demo (JDK 25)
-.github/workflows/ci.yml        CI pipeline (Linux and Windows, lint plus verify)
+.github/workflows/ci.yml        CI pipeline (lint, Linux build with every report, Docker, Windows)
 ```
 
 ## Tools
@@ -134,7 +159,7 @@ Dockerfile                      containerized build and demo (JDK 25)
 | Purpose             | Tool                   |
 |---------------------|------------------------|
 | Dynamic tests       | JUnit 6 (Jupiter)      |
-| Coverage (gate 40 %, ~62 % real) | JaCoCo |
+| Coverage (average method line gate 100 %) | JaCoCo |
 | Static analysis     | SpotBugs + FindSecBugs |
 | Build               | Maven                  |
 
