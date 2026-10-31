@@ -5,6 +5,8 @@
 #   1. prove/Divisor.java must verify: the guard makes the length positive
 #   2. Average.average must keep its open obligations: division by zero and
 #      overflow of the int sum. A green run there means the demo lost its bugs.
+#   3. prove/AverageAssumed.java shows what a precondition does: it assumes the
+#      divisor away instead of proving it, so only the range obligations remain.
 # The release archive is downloaded once per checkout into target/openjml; set
 # OPENJML_HOME to an unpacked release to skip the download.
 set -eu
@@ -103,4 +105,27 @@ if [ -n "$MISSING" ]; then
 fi
 echo "Average.average keeps its open obligations:"
 grep -E "PossiblyDivideByZero|ArithmeticOperationRange" "$BUG_LOG" | sed 's/^/  /'
-echo "Full logs: target/openjml/esc-divisor.log, target/openjml/esc-average.log"
+
+# 3. Same body with one precondition: an assumption, not a proof.
+ASSUMED_LOG=$OUT/esc-assumed.log
+"$OJ/openjml" --esc prove/AverageAssumed.java >"$ASSUMED_LOG" 2>&1 || true
+if grep -q ": error:" "$ASSUMED_LOG"; then
+    cat "$ASSUMED_LOG"
+    echo "OpenJML could not process prove/AverageAssumed.java."
+    exit 1
+fi
+if grep -q "PossiblyDivideByZero" "$ASSUMED_LOG"; then
+    cat "$ASSUMED_LOG"
+    echo "The precondition no longer takes the division-by-zero obligation away."
+    exit 1
+fi
+for FINDING in "overflow in int sum" "underflow in int sum"; do
+    grep -q "$FINDING" "$ASSUMED_LOG" || {
+        cat "$ASSUMED_LOG"
+        echo "Expected finding missing in prove/AverageAssumed.java: $FINDING"
+        exit 1
+    }
+done
+echo "prove/AverageAssumed.java (with //@ requires values.length > 0):"
+echo "  division by zero assumed away, int-sum range obligations remain"
+echo "Full logs: target/openjml/esc-divisor.log, esc-average.log, esc-assumed.log"

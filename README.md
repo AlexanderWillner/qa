@@ -171,10 +171,13 @@ headers and the report tests. Java formatting is never applied by a hook, use
 `just format`. The optional mutation run is `just mutation`. The enforced
 thresholds are 100 % line coverage for `average()` only and a mutation score of
 at least 80 % with `main` excluded. `just prove` runs OpenJML's extended static
-checking twice: it proves that the guard in `prove/Divisor.java` makes the array
-length positive, and it requires `Average.average` to keep its open obligations
-(PossiblyDivideByZero, int-sum overflow and underflow). A green run on
-`Average.average` would mean the demo lost its bugs, so the recipe fails then.
+checking three times: it proves that the guard in `prove/Divisor.java` makes the
+array length positive, it requires `Average.average` to keep its open obligations
+(PossiblyDivideByZero, int-sum overflow and underflow), and it shows on
+`prove/AverageAssumed.java` that the same body with one `//@ requires` precondition
+loses the divisor obligation: a precondition is an assumption about the caller,
+not a proof. A green run on `Average.average` would mean the demo lost its bugs,
+so the recipe fails then.
 The JML annotations are ordinary comments for javac. It is a separate recipe,
 not part of `./mvnw verify`, because OpenJML 21 is built on JDK 21 and parses the
 files with its own toolchain.
