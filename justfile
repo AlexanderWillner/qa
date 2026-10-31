@@ -42,6 +42,10 @@ format:
 hooks:
     pre-commit install --install-hooks
 
+# Run SpotBugs + FindSecBugs static analysis only, fail on findings.
+spotbugs: check
+    ./mvnw -q compile spotbugs:check
+
 # Full check: formatting, tests, JaCoCo coverage gate, SpotBugs, SBOM, licenses.
 verify: check
     ./mvnw verify
