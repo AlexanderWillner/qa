@@ -132,7 +132,7 @@ just site    # full Maven site (JaCoCo, SpotBugs, Javadoc): target/site/index.ht
              # plus report hub linking everything: target/reports.html
 just pages     # complete static report site: target/pages/index.html
 just mutation  # opt-in mutation testing (PITest, adds about 5 s)
-just prove     # prove the JML assertions in prove/Divisor.java with OpenJML
+just prove     # OpenJML on Average.java: shows what stays unproven
 just check-docker  # prerequisites for the Docker recipes, with install hints
 just docker    # same demo, fully containerized (no local JDK needed)
 just docker-test  # test suite in Docker, reports written to target/
@@ -171,21 +171,14 @@ headers and the report tests. Java formatting is never applied by a hook, use
 `just format`. The optional mutation run is `just mutation`. The enforced
 thresholds are 100 % line coverage for `average()` only and a mutation score of
 at least 80 % with `main` excluded. `just prove` runs OpenJML's extended static
-checking three times:
-
-- `prove/Divisor.java` must verify: the guard makes the array length positive.
-- `src/main/java/ws/willner/thb/Average.java` carries the precondition
-  `/*@ requires values != null && values.length > 0; @*/` from the lecture.
-  OpenJML assumes it, so the divisor obligation disappears and only the int-sum
-  overflow and underflow obligations stay open.
-- `prove/AverageUnannotated.java` is the same body without that precondition, so
-  `PossiblyDivideByZero` is reported again. A precondition is an assumption about
-  the caller, not a proof of the code.
-
-The specs are block comments because google-java-format rewrites `//@` into
-`// @` under `src/`; they are ordinary comments for javac. `just prove` is a
-separate recipe, not part of `./mvnw verify`, because OpenJML 21 is built on
-JDK 21 and parses the files with its own toolchain.
+checking on `src/main/java/ws/willner/thb/Average.java` and returns no proof:
+`PossiblyDivideByZero` at the division plus `ArithmeticOperationRange` overflow
+and underflow in the `int` sum. Those are the two defects the lesson finds with
+tests, found here without any input, and the recipe fails if a finding
+disappears, because a `//@ requires` or a guard would take one away. No JML
+specification is claimed: the demo source stays free of annotations on purpose.
+`just prove` is a separate recipe, not part of `./mvnw verify`, because OpenJML 21
+is built on JDK 21 and parses the source with its own toolchain.
 
 `just verify` also generates `target/generated-sources/license/THIRD-PARTY.txt`.
 `just licenses` or `just report` renders it as `target/licenses.html`, linked
@@ -223,7 +216,6 @@ licenses remain visible and need manual review; this is not legal clearance.
 src/main/java/ws/willner/thb/Average.java      method under test (intentional bugs) + THB constants
 src/main/java/ws/willner/thb/AverageDemo.java  the main method, demo output only
 src/test/java/ws/willner/thb/AverageTest.java  the only test file, extended in the lesson
-prove/Divisor.java              the input check as a standalone excerpt for OpenJML
 tools/                          scripts: report, hub, check, mutation, prove, SPDX check,
                                 license report, templates and stylesheets
 .devcontainer/                  optional toolchain without IDE extensions
