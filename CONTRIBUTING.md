@@ -31,5 +31,5 @@ The optional `.devcontainer/` supplies these tools without IDE preferences.
 
 ## Good first issues
 
-- Verify Windows support on real hardware
-  (see `.github/ISSUE_TEMPLATE/good_first_issue.md`).
+- Verify Windows support on real hardware:
+  <https://github.com/AlexanderWillner/thb-lehrprobe/issues/7>
