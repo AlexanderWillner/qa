@@ -174,14 +174,24 @@ static double average(int[] values) { /* unchanged */ }
 ```
 
 `openjml --esc` discharges such obligations mechanically, and this repository
-does that: `just prove` runs the extended static checker on
-`prove/Divisor.java`, the same excerpt the slides show, and reports
-`Method assertions are validated`. Deleting the empty-input check from that
-file turns the run red, which is the exercise on the slides. The proof is
-narrow on purpose: it covers the guard, not the sum, the rounding or the whole
-method. `average()` itself stays out of the prover because OpenJML 21 is built
-on JDK 21 and cannot parse the Java 25 demo (`void main()`, `IO.println`); the
-excerpt is plain Java and needs no console output.
+does that in both directions:
+
+- `prove/Divisor.java` verifies, `Method assertions are validated` is the
+  expected output. Deleting the empty-input check there turns the run red, which
+  is the exercise on the slides.
+- `Average.average` itself is checked too, and the checker refuses to prove it:
+  `PossiblyDivideByZero` at the division plus `ArithmeticOperationRange` overflow
+  and underflow in the `int` sum. Those are exactly the two defects the lesson
+  finds with tests. Adding `requires values.length > 0` removes the divisor
+  obligation and leaves the range obligations, so the prover independently
+  reproduces the lesson. A green run on `average()` would mean the demo lost its
+  bugs, and `just prove` fails in that case.
+
+`Average.java` is parsed by OpenJML with its own JDK 21 toolchain, so `main`
+lives in `AverageDemo.java` and the SpotBugs annotation is supplied through a
+Maven classpath. What stays open is functional correctness: OpenJML 21 fights
+the `\sum` invariant that a postcondition about the mean would need, and round
+trip bounds are a separate obligation.
 
 A proof shows partial correctness relative to a stated precondition.
 The empty-array requirement stays a specification decision, and no claim is made

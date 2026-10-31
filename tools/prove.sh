@@ -1,7 +1,10 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Alexander Willner
 # SPDX-License-Identifier: MIT
-# Prove the JML assertions in prove/Divisor.java with OpenJML (bundled JDK and z3).
+# Extended static checking with OpenJML (bundled JDK 21 and z3).
+#   1. prove/Divisor.java must verify: the guard makes the length positive
+#   2. Average.average must keep its open obligations: division by zero and
+#      overflow of the int sum. A green run there means the demo lost its bugs.
 # The release archive is downloaded once per checkout into target/openjml; set
 # OPENJML_HOME to an unpacked release to skip the download.
 set -eu
@@ -40,8 +43,11 @@ if [ ! -x "$OJ/openjml" ]; then
     rm -f "$ARCHIVE"
 fi
 
-LOG=$ROOT/target/openjml/esc.log
-mkdir -p "$ROOT/target/openjml"
+OUT=$ROOT/target/openjml
+mkdir -p "$OUT"
+
+# 1. The guarded excerpt verifies.
+LOG=$OUT/esc-divisor.log
 if ! "$OJ/openjml" --esc --progress --method=checkedLength prove/Divisor.java >"$LOG" 2>&1; then
     cat "$LOG"
     echo "OpenJML could not prove prove/Divisor.java (see above)"
@@ -52,5 +58,28 @@ grep -q "Method assertions are validated" "$LOG" || {
     echo "OpenJML ran without the expected validation message"
     exit 1
 }
-grep -E "Method assertions are validated|Valid:|Invalid:|Error:" "$LOG"
-echo "Full log: ${LOG#"$ROOT"/}"
+echo "prove/Divisor.java:"
+grep -E "Method assertions are validated|Valid:|Invalid:|Error:" "$LOG" | sed 's/^/  /'
+
+# 2. The demo method keeps the obligations the lesson talks about.
+CP_FILE=$OUT/class-path.txt
+if [ ! -s "$CP_FILE" ]; then
+    ./mvnw -q dependency:build-classpath -Dmdep.outputFile="$CP_FILE" >/dev/null
+fi
+BUG_LOG=$OUT/esc-average.log
+"$OJ/openjml" --esc --class-path "$(cat "$CP_FILE")" \
+    src/main/java/ws/willner/thb/Average.java >"$BUG_LOG" 2>&1 || true
+
+MISSING=
+for FINDING in "PossiblyDivideByZero" "overflow in int sum" "underflow in int sum"; do
+    grep -q "$FINDING" "$BUG_LOG" || MISSING="$MISSING $FINDING"
+done
+if [ -n "$MISSING" ]; then
+    cat "$BUG_LOG"
+    echo "OpenJML no longer reports:${MISSING}"
+    echo "Average.average must keep the division-by-zero and int-sum range obligations open."
+    exit 1
+fi
+echo "Average.average keeps its open obligations:"
+grep -E "PossiblyDivideByZero|ArithmeticOperationRange" "$BUG_LOG" | sed 's/^/  /'
+echo "Full logs: target/openjml/esc-divisor.log, target/openjml/esc-average.log"

@@ -21,4 +21,4 @@ FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /app/target/classes/ ./classes/
 USER 10001:10001
-CMD ["java", "-cp", "classes", "ws.willner.thb.Average"]
+CMD ["java", "-cp", "classes", "ws.willner.thb.AverageDemo"]

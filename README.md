@@ -144,7 +144,8 @@ just open      # open the report hub in the browser
 ```
 
 Without `just`, `./mvnw test`, `./mvnw verify`, and
-`java -cp target/classes ws.willner.thb.Average` (after `./mvnw compile`) work too.
+`java -cp target/classes ws.willner.thb.AverageDemo` (after `./mvnw compile`)
+work too.
 
 ## Maven JVM options
 
@@ -170,11 +171,13 @@ headers and the report tests. Java formatting is never applied by a hook, use
 `just format`. The optional mutation run is `just mutation`. The enforced
 thresholds are 100 % line coverage for `average()` only and a mutation score of
 at least 80 % with `main` excluded. `just prove` runs OpenJML's extended static
-checking on `prove/Divisor.java` and proves that the guard of `average()` makes
-the array length positive; the JML assertions there are ordinary comments for
-javac. That proof covers the guard only, not the sum, the rounding or the whole
-method. It is a separate recipe, not part of `./mvnw verify`, because OpenJML 21
-is built on JDK 21 and the demo itself uses Java 25.
+checking twice: it proves that the guard in `prove/Divisor.java` makes the array
+length positive, and it requires `Average.average` to keep its open obligations
+(PossiblyDivideByZero, int-sum overflow and underflow). A green run on
+`Average.average` would mean the demo lost its bugs, so the recipe fails then.
+The JML annotations are ordinary comments for javac. It is a separate recipe,
+not part of `./mvnw verify`, because OpenJML 21 is built on JDK 21 and parses the
+files with its own toolchain.
 
 `just verify` also generates `target/generated-sources/license/THIRD-PARTY.txt`.
 `just licenses` or `just report` renders it as `target/licenses.html`, linked
@@ -210,6 +213,7 @@ licenses remain visible and need manual review; this is not legal clearance.
 
 ```text
 src/main/java/ws/willner/thb/Average.java      method under test (intentional bugs) + THB constants
+src/main/java/ws/willner/thb/AverageDemo.java  the main method, demo output only
 src/test/java/ws/willner/thb/AverageTest.java  the only test file, extended in the lesson
 prove/Divisor.java              the input check as a standalone excerpt for OpenJML
 tools/                          scripts: report, hub, check, mutation, prove, SPDX check,
@@ -261,7 +265,7 @@ No version tag or release is created by a normal push. Packages are not publishe
 A downloaded JAR runs with JDK 25 using its classpath entry point:
 
 ```sh
-java -cp average-1.0.0.jar ws.willner.thb.Average
+java -cp average-1.0.0.jar ws.willner.thb.AverageDemo
 ```
 
 ## Contributing

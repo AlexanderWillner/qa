@@ -65,7 +65,7 @@ licenses: check
 # Run the demo: shows the integer-division bug.
 run: check
     ./mvnw -q compile
-    java -cp target/classes ws.willner.thb.Average
+    java -cp target/classes ws.willner.thb.AverageDemo
 
 # Opt-in mutation testing with PITest (mutation score gate, adds about 5 s).
 mutation: check

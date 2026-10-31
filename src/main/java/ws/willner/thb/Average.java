@@ -8,9 +8,6 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 /** Demonstrates static and dynamic testing with an intentional integer-division bug. */
 public class Average {
 
-  /** Creates the executable teaching demo. */
-  public Average() {}
-
   // THB milestones, shared by the demo and the tests.
   static final int THB_FOUNDED = 1992;
   static final int THB_RENAMED = 2016;
@@ -22,19 +19,5 @@ public class Average {
     int sum = 0;
     for (int v : values) sum += v;
     return sum / values.length; // bug: integer division truncates the fraction
-  }
-
-  void main() {
-    IO.println(
-        "average(new int[]{1,2}) = "
-            + average(new int[] {1, 2})
-            + "  (expected 1.5, truncated by integer division)");
-    IO.println(
-        "THB founded "
-            + THB_FOUNDED
-            + ", renamed "
-            + THB_RENAMED
-            + ", midpoint "
-            + average(new int[] {THB_FOUNDED, THB_RENAMED}));
   }
 }
