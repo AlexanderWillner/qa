@@ -3,8 +3,16 @@
 
 # Teaching demo: static and dynamic testing in Java
 
-<!-- Badge erscheint, sobald das Repository oeffentlich ist; die URL ist bereits korrekt. -->
+<!-- Badges: the CI image only renders once the repository is public, the static
+     shields badges render now. A live coverage badge needs Codecov, Coveralls or
+     a public report site; none of that is configured here. The two gate badges
+     state the thresholds that CI enforces, not a measured screenshot. -->
 [![CI](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlexanderWillner/thb-lehrprobe/actions/workflows/ci.yml)
+[![coverage gate average](https://img.shields.io/badge/coverage%20gate%20average-100%25-brightgreen)](#quality-gates-and-licenses)
+[![mutation gate](https://img.shields.io/badge/mutation%20gate-80%25-green)](#quality-gates-and-licenses)
+[![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white)](#prerequisites)
+[![JUnit](https://img.shields.io/badge/JUnit-6-25A162?logo=junit5&logoColor=white)](#tools)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
 
 A teaching example for the difference between static and dynamic testing,
 using an averaging function with an intentional integer-division bug.
@@ -156,7 +164,9 @@ Hooks remain opt-in with `just hooks`. Docker-in-Docker is not included.
 hooks check staged files: they fix trailing whitespace and final newlines,
 and they verify Java formatting, shell, Markdown, Actions, Dockerfiles, SPDX
 headers and the report tests. Java formatting is never applied by a hook, use
-`just format`. The optional mutation run is `just mutation`.
+`just format`. The optional mutation run is `just mutation`. The enforced
+thresholds are 100 % line coverage for `average()` only and a mutation score of
+at least 80 % with `main` excluded.
 
 `just verify` also generates `target/generated-sources/license/THIRD-PARTY.txt`.
 `just licenses` or `just report` renders it as `target/licenses.html`, linked
