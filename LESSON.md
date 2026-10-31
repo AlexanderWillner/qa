@@ -165,31 +165,34 @@ the first one as a proven statement:
 - Total correctness after a guard: empty input throws `IllegalArgumentException`,
   and the division is then provably safe.
 
-A JML contract states the first obligation in the source, and the lecture file
-`Average.java` carries exactly that precondition:
+A JML contract states the first obligation in the source. These are the three
+clause forms, each with a different job:
 
 ```java
-/*@ requires values != null && values.length > 0;
-@*/
-static double average(int[] values) { /* unchanged */ }
+//@ requires values != null && values.length > 0;   // assumption about the caller
+//@ ensures \result == (double)(sum / values.length); // claim about the result
+//@ assert values.length > 0;                       // check at this program point
 ```
 
-Block form, because google-java-format rewrites `//@` into `// @` under `src/`,
-and above the method declaration, because a method spec belongs there. Inside a
-body only `//@ assert` statements are allowed.
+`requires` is an assumption, `ensures` a claim about the result, `assert` a claim
+at one program point. Only a claim asks the prover to work; an assumption is
+granted for free, and a wrong one makes the proof vacuous. That is why the demo
+source carries none of them: `Average.java` states them in its Javadoc only, and
+`just prove` therefore reports what is unproven.
+
+Two mechanical details decide whether JML survives the toolchain: write specs as
+block comments `/*@ ...; @*/` above the method declaration, because
+google-java-format rewrites `//@` into `// @` under `src/`, and put a spec above
+the method's annotations. Inside a body only `//@ assert` statements are allowed.
 
 `openjml --esc` discharges such obligations mechanically, and this repository
-runs it three times:
+runs it once, on the demo method itself:
 
-- `prove/Divisor.java` verifies, `Method assertions are validated` is the
-  expected output. Deleting the empty-input check there turns the run red: the
-  two `assert` lines are what make the missing guard visible at all.
-- `Average.java` with its precondition: OpenJML assumes the divisor away, so only
-  the `int`-sum overflow and underflow obligations remain. That is the didactic
-  point of a precondition: it is an assumption about the caller, not a proof.
-- `prove/AverageUnannotated.java`, the same body without the precondition, still
-  reports `PossiblyDivideByZero` next to the range obligations. Same code, one
-  assumption missing, different verdict.
+- Without a spec, `PossiblyDivideByZero` at the division plus
+  `ArithmeticOperationRange` overflow and underflow in the `int` sum. That is the
+  machine-checked counterpart of the two defects the lesson finds with tests.
+- With `requires values.length > 0` OpenJML assumes the divisor away: the same
+  body then yields only the two range obligations. Measured, not asserted.
 
 `Average.java` is parsed by OpenJML with its own JDK 21 toolchain, so `main`
 lives in `AverageDemo.java` and the SpotBugs annotation is supplied through a
