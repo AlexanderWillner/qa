@@ -12,6 +12,11 @@ public class Average {
   static final int THB_FOUNDED = 1992;
   static final int THB_RENAMED = 2016;
 
+  // The precondition is the claim the lecture talks about: callers pass a
+  // non-empty array. OpenJML assumes it, so the divisor obligation disappears
+  // instead of being proven; prove/AverageUnannotated.java keeps it visible.
+  /*@ requires values != null && values.length > 0;
+  @*/
   @SuppressFBWarnings(
       value = "ICAST_IDIV_CAST_TO_DOUBLE",
       justification = "intentional bug for the demo")

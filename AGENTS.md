@@ -59,17 +59,17 @@ no logger filter is applied. SBOM validation remains enabled.
 ## Files
 
 - `src/main/java/ws/willner/thb/Average.java` - method under test
-  (intentional bugs) + THB constants, no `main`
+  (intentional bugs) + THB constants, no `main`, one JML precondition in block
+  form (`/*@ requires ...; @*/`, `//@` would be reformatted)
 - `src/main/java/ws/willner/thb/AverageDemo.java` - the `main` method and the demo output
 - `src/test/java/ws/willner/thb/AverageTest.java` - the only test file;
   three normal examples and one opt-in empty-input requirement test
 - Keep the lesson on `average()` and this single evolving test file. Do not add
   corrected method variants or separate weak/strong suites.
 - `prove/Divisor.java` - the input check as a standalone excerpt with two JML
-  assertions; proved by `just prove`, not compiled by Maven. The same recipe
-  requires `Average.average` to keep its open divisor and range obligations
-- `prove/AverageAssumed.java` - the same body plus a precondition, to show that
-  an assumption removes an obligation instead of discharging it
+  assertions; proved by `just prove`, not compiled by Maven
+- `prove/AverageUnannotated.java` - the body of `average()` without the
+  precondition, so OpenJML reports the division-by-zero obligation
 - `tools/` - report/hub/check/mutation/prove scripts, SPDX and license-report tools, THB templates
   and stylesheets (`thb.css`, `jacoco-style.css`, `pit-style.css`, `javadoc-style.css`)
 - `Dockerfile`, `.dockerignore` - containerized build (JDK 25) and demo, runtime runs as non-root
