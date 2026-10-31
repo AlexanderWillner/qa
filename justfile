@@ -75,6 +75,10 @@ mutation: check
 lesson-reveal: check
     ./mvnw -Dlesson.reveal=true -Dtest=AverageTest#emptyInputRequiresDefinedRejection test
 
+# Prove the JML assertions in prove/Divisor.java with OpenJML (downloads the tool once).
+prove:
+    ./tools/prove.sh
+
 # THB-styled HTML report plus report hub.
 report: check
     ./tools/report.sh

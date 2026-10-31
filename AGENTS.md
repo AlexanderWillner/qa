@@ -22,6 +22,7 @@ just report  # THB-styled HTML report + hub (target/report.html, target/reports.
 just site    # + full Maven site (JaCoCo, SpotBugs, Javadoc)
 just pages   # complete report site in target/pages/ (no publishing)
 just mutation      # opt-in PITest mutation testing (score gate 80 %, main excluded)
+just prove         # OpenJML extended static checking on prove/Divisor.java
 just docker        # demo in Docker, no local JDK needed
 just docker-test   # full test suite in Docker, reports via volume
 just docker-docs   # everything above, fully containerized
@@ -63,7 +64,9 @@ no logger filter is applied. SBOM validation remains enabled.
   three normal examples and one opt-in empty-input requirement test
 - Keep the lesson on `average()` and this single evolving test file. Do not add
   corrected method variants or separate weak/strong suites.
-- `tools/` - report/hub/check/mutation scripts, SPDX and license-report tools, THB templates
+- `prove/Divisor.java` - the input check as a standalone excerpt with two JML
+  assertions; proved by `just prove`, not compiled by Maven
+- `tools/` - report/hub/check/mutation/prove scripts, SPDX and license-report tools, THB templates
   and stylesheets (`thb.css`, `jacoco-style.css`, `pit-style.css`, `javadoc-style.css`)
 - `Dockerfile`, `.dockerignore` - containerized build (JDK 25) and demo, runtime runs as non-root
 - `.pre-commit-config.yaml`, `.markdownlint.json` - the hook set shared by `just lint` and CI

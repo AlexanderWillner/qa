@@ -95,6 +95,23 @@ jobs:
             target/generated-sources/license/THIRD-PARTY.txt
             target/bom.*
 
+  prove:
+    # OpenJML ships its own JDK 21 and z3; only the download needs to be cached.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Cache the OpenJML release
+        uses: actions/cache@v6
+        with:
+          path: target/openjml
+          key: openjml-21.0.29-${{ runner.os }}-${{ runner.arch }}
+      - name: Prove the JML assertions
+        run: just prove
+
   docker:
     # ubuntu-latest runners ship a working Docker daemon and run linux/amd64 images.
     runs-on: ubuntu-latest

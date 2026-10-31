@@ -112,6 +112,8 @@ flowchart TB
 - Optional: Docker, to run everything without a local JDK
 - For linting/hooks: `pre-commit` 4.6+ (`pipx install pre-commit==4.6.0`)
   and Node.js 22+. Linter versions are pinned in `.pre-commit-config.yaml`.
+- For `just prove`: `curl` and `unzip` for the one-time OpenJML download. The
+  release archive brings its own JDK 21 and z3, no extra install.
 
 ## Quickstart
 
@@ -130,6 +132,7 @@ just site    # full Maven site (JaCoCo, SpotBugs, Javadoc): target/site/index.ht
              # plus report hub linking everything: target/reports.html
 just pages     # complete static report site: target/pages/index.html
 just mutation  # opt-in mutation testing (PITest, adds about 5 s)
+just prove     # prove the JML assertions in prove/Divisor.java with OpenJML
 just check-docker  # prerequisites for the Docker recipes, with install hints
 just docker    # same demo, fully containerized (no local JDK needed)
 just docker-test  # test suite in Docker, reports written to target/
@@ -166,9 +169,12 @@ and they verify Java formatting, shell, Markdown, Actions, Dockerfiles, SPDX
 headers and the report tests. Java formatting is never applied by a hook, use
 `just format`. The optional mutation run is `just mutation`. The enforced
 thresholds are 100 % line coverage for `average()` only and a mutation score of
-at least 80 % with `main` excluded. No formal verification or theorem prover is
-part of the build; [LESSON.md](LESSON.md) sketches what a machine-checked proof
-of the divisor assumption would require and why it is not claimed here.
+at least 80 % with `main` excluded. `just prove` runs OpenJML's extended static
+checking on `prove/Divisor.java` and proves that the guard of `average()` makes
+the array length positive; the JML assertions there are ordinary comments for
+javac. That proof covers the guard only, not the sum, the rounding or the whole
+method. It is a separate recipe, not part of `./mvnw verify`, because OpenJML 21
+is built on JDK 21 and the demo itself uses Java 25.
 
 `just verify` also generates `target/generated-sources/license/THIRD-PARTY.txt`.
 `just licenses` or `just report` renders it as `target/licenses.html`, linked
@@ -205,8 +211,9 @@ licenses remain visible and need manual review; this is not legal clearance.
 ```text
 src/main/java/ws/willner/thb/Average.java      method under test (intentional bugs) + THB constants
 src/test/java/ws/willner/thb/AverageTest.java  the only test file, extended in the lesson
-tools/                          scripts: report, hub, check, mutation, SPDX check, license report,
-                                templates and stylesheets
+prove/Divisor.java              the input check as a standalone excerpt for OpenJML
+tools/                          scripts: report, hub, check, mutation, prove, SPDX check,
+                                license report, templates and stylesheets
 .devcontainer/                  optional toolchain without IDE extensions
 .pre-commit-config.yaml         one hook set for local commits and CI
 .editorconfig, .gitattributes   editor and line-ending rules

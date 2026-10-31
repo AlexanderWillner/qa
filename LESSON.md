@@ -173,13 +173,19 @@ A JML contract states the first obligation in the source:
 static double average(int[] values) { /* unchanged */ }
 ```
 
-`openjml -esc` (OpenJML 21.0.x) or JBMC with `--div-by-zero-check` discharge
-such obligations mechanically. Neither runs in this repository: OpenJML 21 is
-built on JDK 21 and cannot parse the Java 25 demo (`void main()`, `IO.println`),
-and a prover wants a pure method without console output. So the lesson states
-the assumption instead of proving it, and it says so: a proof would show
-partial correctness relative to a stated precondition, while the empty-array
-requirement stays a specification decision. No machine-checked proof is claimed.
+`openjml --esc` discharges such obligations mechanically, and this repository
+does that: `just prove` runs the extended static checker on
+`prove/Divisor.java`, the same excerpt the slides show, and reports
+`Method assertions are validated`. Deleting the empty-input check from that
+file turns the run red, which is the exercise on the slides. The proof is
+narrow on purpose: it covers the guard, not the sum, the rounding or the whole
+method. `average()` itself stays out of the prover because OpenJML 21 is built
+on JDK 21 and cannot parse the Java 25 demo (`void main()`, `IO.println`); the
+excerpt is plain Java and needs no console output.
+
+A proof shows partial correctness relative to a stated precondition.
+The empty-array requirement stays a specification decision, and no claim is made
+that the summation is overflow-free.
 
 ## Moderation and transfer
 
