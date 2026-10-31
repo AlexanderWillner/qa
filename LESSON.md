@@ -152,6 +152,35 @@ The proof discussion concerns explicit assumptions for a nonzero divisor.
 A manual argument is not a machine-checked proof. Overflow, rounding and
 functional correctness are separate obligations.
 
+### What a machine-checked proof would take
+
+`average()` divides by `values.length`, so the divisor is zero exactly for the
+empty array. Three levels of claim exist, and the current code only supports
+the first one as a proven statement:
+
+- Partial correctness under a precondition: for `values != null && values.length > 0`
+  the method returns `sum / length` and never divides by zero.
+- Specified exception: for every array it either returns a value or throws
+  `ArithmeticException` exactly when `length == 0`.
+- Total correctness after a guard: empty input throws `IllegalArgumentException`,
+  and the division is then provably safe.
+
+A JML contract states the first obligation in the source:
+
+```java
+//@ requires values != null && values.length > 0;
+//@ ensures \result == (double)((\sum int i; 0 <= i && i < values.length; values[i]) / values.length);
+static double average(int[] values) { /* unchanged */ }
+```
+
+`openjml -esc` (OpenJML 21.0.x) or JBMC with `--div-by-zero-check` discharge
+such obligations mechanically. Neither runs in this repository: OpenJML 21 is
+built on JDK 21 and cannot parse the Java 25 demo (`void main()`, `IO.println`),
+and a prover wants a pure method without console output. So the lesson states
+the assumption instead of proving it, and it says so: a proof would show
+partial correctness relative to a stated precondition, while the empty-array
+requirement stays a specification decision. No machine-checked proof is claimed.
+
 ## Moderation and transfer
 
 The invitation specifies **Verfahren der statischen und dynamischen

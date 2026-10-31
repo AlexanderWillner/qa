@@ -166,7 +166,9 @@ and they verify Java formatting, shell, Markdown, Actions, Dockerfiles, SPDX
 headers and the report tests. Java formatting is never applied by a hook, use
 `just format`. The optional mutation run is `just mutation`. The enforced
 thresholds are 100 % line coverage for `average()` only and a mutation score of
-at least 80 % with `main` excluded.
+at least 80 % with `main` excluded. No formal verification or theorem prover is
+part of the build; [LESSON.md](LESSON.md) sketches what a machine-checked proof
+of the divisor assumption would require and why it is not claimed here.
 
 `just verify` also generates `target/generated-sources/license/THIRD-PARTY.txt`.
 `just licenses` or `just report` renders it as `target/licenses.html`, linked
