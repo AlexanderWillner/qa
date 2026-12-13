@@ -1,0 +1,163 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+# Continuous integration for the software quality demo.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Superseded runs on the same ref are cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Cache pre-commit environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: python -m pip install pre-commit==4.6.0 uv==0.13.5
+      - run: just lint
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Build and verify
+        run: just verify
+      - name: Run the demo
+        run: just run
+      - name: Build every report and the Pages package
+        run: just pages
+      - name: Fail when the report is not a full page
+        run: test "$(head -n 1 target/report.html)" = '<!DOCTYPE html>'
+      - name: Fail when the license report is missing
+        run: test -s target/licenses.html
+      - name: Fail when the hub or the Pages package is missing
+        run: test -s target/reports.html && test -s target/pages/index.html
+      - name: Fail when the intentionally red stage turns green
+        run: |
+          if just reveal; then
+            echo "::error::just reveal passed, but the empty-input test must still fail against average()"
+            exit 1
+          fi
+      - name: Fail when 'just docs' needs Docker again
+        run: |
+          if just --dry-run docs | grep docker; then
+            echo "::error::just docs must run locally; Docker belongs to docker, docker-test and docker-docs"
+            exit 1
+          fi
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+            target/report.html
+            target/licenses.html
+            target/reports.html
+            target/reports.css
+            target/generated-sources/license/THIRD-PARTY.txt
+            target/bom.*
+
+  prove:
+    # OpenJML ships its own JDK 21 and z3; the classpath for Average.java comes from Maven.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Cache the OpenJML release
+        uses: actions/cache@v6
+        with:
+          path: target/openjml
+          key: openjml-21.0.29-${{ runner.os }}-${{ runner.arch }}
+      - name: Prove the JML assertions
+        run: just prove
+
+  docker:
+    # ubuntu-latest runners ship a working Docker daemon and run linux/amd64 images.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Build the image and run the demo in it
+        run: just docker
+      - name: Run the full test suite in the image
+        run: just docker-test
+      - name: Build every report inside the container
+        run: just docker-docs
+      - name: Fail when the runtime image runs as root
+        run: |
+          uid=$(docker run --rm --entrypoint id average-demo -u)
+          test "$uid" != "0" || { echo "::error::runtime image runs as uid 0"; exit 1; }
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Install just
+        uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Test and verify (Git Bash)
+        run: just test
+      - name: Full verify
+        run: just verify
+      - name: Run the demo
+        run: just run
+      - name: Build HTML report
+        run: just report

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+
+target/
+.git/
+.DS_Store
+.idea/
+.vscode/
+*.log

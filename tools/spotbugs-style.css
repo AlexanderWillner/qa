@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: 2026 Alexander Willner */
+/* SPDX-License-Identifier: MIT */
+/* Styling for the Maven-generated SpotBugs page (light + dark). */
+:root { color-scheme: light dark; --accent:#0d5c63; --ink:#1a1a1a; --muted:#5b6470; --bg:#f3f4f6; --line:#e3e6ea; }
+body { background: var(--bg) !important; color: var(--ink) !important; font-family: "Helvetica Neue",Helvetica,Arial,sans-serif !important; }
+* { text-shadow: none !important; }
+#banner h1, h1, h2 { color: var(--accent) !important; }
+a { color: var(--accent) !important; }
+.well, .sidebar-nav { background: #fff !important; border: 1px solid var(--line) !important; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink:#eceff1; --muted:#9aa3ad; --bg:#14171b; --line:#2c3138; }
+  body, .container-fluid { background: var(--bg) !important; color: var(--ink) !important; }
+  .well, .sidebar-nav { background: #1c2025 !important; border-color: var(--line) !important; }
+  table, td, th { background: #1c2025 !important; color: var(--ink) !important; border-color: var(--line) !important; }
+  a { color: #5fb3bd !important; }
+  h1, h2, h3 { color: #0d5c63 !important; }
+}

@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Runs once Pages is enabled for this repository (Settings > Pages > GitHub Actions).
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: python -m pip install pre-commit==4.6.0 uv==0.13.5
+      - run: just lint
+      - name: Cache the OpenJML release
+        uses: actions/cache@v6
+        with:
+          path: target/openjml
+          key: openjml-21.0.29-${{ runner.os }}-${{ runner.arch }}
+      - name: Prove the JML assertions
+        run: just prove
+      - run: just pages
+        env:
+          MAVEN_ARGS: -B -ntp
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - uses: actions/deploy-pages@v5
+        id: deployment

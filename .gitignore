@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+
+target/
+.DS_Store
+*.class
+.env.local
+.pi-lens/
+.playwright-mcp/
+node_modules/
+__pycache__/

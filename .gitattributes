@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.java text diff=java
+*.jar binary
+*.gif binary

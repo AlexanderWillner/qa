@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+cff-version: 1.2.0
+message: "If you use this software quality demo, please cite it as below."
+title: "Software quality demo: static and dynamic testing"
+abstract: >-
+  Java 25 example for static (SpotBugs) and dynamic (JUnit, JaCoCo) analysis of
+  an averaging function with an intentional integer-division bug.
+type: software
+version: 2.0.0
+license: MIT
+repository-code: "https://github.com/AlexanderWillner/qa"
+authors:
+  - family-names: Willner
+    given-names: Alexander
+    email: alex@willner.ws
+keywords:
+  - software quality
+  - software testing
+  - static analysis
+  - dynamic analysis
+  - Java
