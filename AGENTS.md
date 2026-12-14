@@ -70,7 +70,7 @@ no logger filter is applied. SBOM validation remains enabled.
   keeps reporting the open obligations
 - `src/main/java/ws/willner/quality/AverageDemo.java` - the `main` method and the demo output
 - `src/test/java/ws/willner/quality/AverageTest.java` - the only test file;
-  three passing examples, three disabled tests for the known defects, and the
+  three passing examples, four disabled tests for the known defects, and the
   opt-in contract and fuzz tests
 - Keep the demo on `average()` and this single evolving test file. Do not add
   corrected method variants or separate weak/strong suites.

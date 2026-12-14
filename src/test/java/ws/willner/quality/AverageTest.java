@@ -30,6 +30,13 @@ class AverageTest {
   }
 
   @Test
+  @Disabled("known defect: the int sum wraps to zero")
+  void sumWrapsAtMinValue() {
+    assertEquals(
+        -2_147_483_648.0, Average.average(new int[] {Integer.MIN_VALUE, Integer.MIN_VALUE}));
+  }
+
+  @Test
   @Disabled("known defect: empty input throws ArithmeticException")
   void emptyInputIsRejected() {
     assertThrows(IllegalArgumentException.class, () -> Average.average(new int[] {}));

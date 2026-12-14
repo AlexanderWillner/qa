@@ -27,10 +27,11 @@ just run      # the three defects in the demo output
 ### `just test`
 
 Three active tests check `{2, 4}`, `{42}` and `{-2, -4}`. All three have a whole
-number as their mean, so all three pass despite the integer division. Three
+number as their mean, so all three pass despite the integer division. Four
 further tests are disabled on purpose and appear as skipped: each one states a
-known defect (truncated mean, `int` overflow, empty input rejected with the wrong
-exception), and the test report lists the actual behaviour next to it. JaCoCo
+known defect (truncated mean, `int` overflow for `MAX_VALUE` and for `MIN_VALUE`,
+empty input rejected with the wrong exception), and the test report lists the
+actual behaviour next to it. JaCoCo
 reports full line and branch coverage of `average()`, and SpotBugs reports zero
 open findings because `ICAST_IDIV_CAST_TO_DOUBLE` is suppressed with
 `@SuppressFBWarnings` and a justification. Green here means "the tested inputs
