@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 Alexander Willner
+# SPDX-License-Identifier: MIT
+# Squash-merges Dependabot pull requests once every check is green.
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: [CI, CodeQL]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge green Dependabot pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          pr=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open \
+            --json number,author \
+            --jq '.[] | select(.author.login | test("dependabot")) | .number' | head -n 1)
+          if [ -z "$pr" ]; then
+            echo "No open Dependabot pull request for $BRANCH"
+            exit 0
+          fi
+          green=$(gh pr view "$pr" --repo "$REPO" --json statusCheckRollup --jq '
+            (.statusCheckRollup | length) > 0 and
+            ([.statusCheckRollup[] | select(
+              if has("status") then
+                .status != "COMPLETED" or
+                (.conclusion != "SUCCESS" and .conclusion != "NEUTRAL" and .conclusion != "SKIPPED")
+              else
+                .state != "SUCCESS"
+              end
+            )] | length == 0)
+          ')
+          if [ "$green" != "true" ]; then
+            echo "PR #$pr is not green yet"
+            exit 0
+          fi
+          gh pr merge "$pr" --repo "$REPO" --squash
